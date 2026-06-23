@@ -64,10 +64,24 @@ On a machine **without** the handler installed, a `winbox://` link does nothing.
 adding an Open-in-WinBox button should therefore fall back to copying the connection details
 (`host`, or `winbox.exe <host> <user>`) to the clipboard, so the button is always useful.
 
-## Origin
+## About MikroTik Manager
 
-Originally built for [MikroTik Manager](https://mikr.app), extracted here as a standalone,
-reusable handler. It works with any tool that emits `winbox://<user>@<host>` links.
+This handler was extracted from **MikroTik Manager** (`mikr`) — a web-based management
+system for MikroTik / RouterOS 7+ devices: multi-device monitoring, CLI command execution,
+RouterOS/firmware upgrades, backups, and more, all from the browser. It works with any tool
+that emits `winbox://<user>@<host>` links.
+
+- Website: https://mikr.app
+- Source / image: https://github.com/hreskiv/mikr
+
+The **Open in WinBox** button in MikroTik Manager emits the `winbox://<user>@<host>` links
+this handler resolves.
+
+## Author
+
+Built and maintained by **Ihor Hreskiv**.
+
+- GitHub: [@hreskiv](https://github.com/hreskiv)
 
 ## License
 
