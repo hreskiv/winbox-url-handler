@@ -1,0 +1,17 @@
+Windows Registry Editor Version 5.00
+
+; Machine-wide winbox:// handler (needs Administrator / suits GPO deployment).
+; Assumes winbox-url.ps1 is deployed to C:\ProgramData\winbox-helper\winbox-url.ps1
+; (copy it there before importing this .reg). For a no-admin per-user install, use
+; install.ps1 instead, which writes to HKCU and resolves the path automatically.
+
+[HKEY_CLASSES_ROOT\winbox]
+@="URL:WinBox Protocol"
+"URL Protocol"=""
+
+[HKEY_CLASSES_ROOT\winbox\shell]
+
+[HKEY_CLASSES_ROOT\winbox\shell\open]
+
+[HKEY_CLASSES_ROOT\winbox\shell\open\command]
+@="powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\ProgramData\\winbox-helper\\winbox-url.ps1\" \"%1\""

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinBox URL handler — "Open in WinBox" button demo</title>
+<style>
+  /* self-contained theme — nothing external is loaded */
+  :root {
+    --bg-primary: #0f1117;
+    --bg-secondary: #1a1d27;
+    --bg-tertiary: #242837;
+    --bg-card: #1e2230;
+    --bg-hover: #2a2e3f;
+    --border-color: #2d3348;
+    --text-primary: #e4e7ef;
+    --text-secondary: #8b92a8;
+    --text-muted: #5a6178;
+    --accent-primary: #3b82f6;
+    --accent-primary-hover: #2563eb;
+    --accent-success: #22c55e;
+    --accent-success-bg: rgba(34, 197, 94, 0.1);
+    --accent-warning: #f59e0b;
+    --accent-warning-bg: rgba(245, 158, 11, 0.1);
+    --accent-danger: #ef4444;
+    --accent-danger-hover: #dc2626;
+    --accent-info: #06b6d4;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --transition-fast: 150ms ease;
+  }
+  [data-theme="light"] {
+    --bg-primary: #f5f7fa;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #edf0f5;
+    --bg-card: #ffffff;
+    --bg-hover: #e8ecf1;
+    --border-color: #d1d5db;
+    --text-primary: #1a1d27;
+    --text-secondary: #4b5563;
+    --text-muted: #9ca3af;
+    --accent-primary: #2563eb;
+    --accent-primary-hover: #1d4ed8;
+    --accent-success: #16a34a;
+    --accent-warning: #d97706;
+    --accent-warning-bg: rgba(217, 119, 6, 0.1);
+    --accent-danger: #dc2626;
+    --accent-danger-hover: #b91c1c;
+    --accent-info: #0891b2;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-sans);
+    font-size: 14px; line-height: 1.5;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+  }
+  a { color: var(--accent-primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all var(--transition-fast);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    line-height: 1.4; white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--bg-hover); text-decoration: none; }
+
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .page-header h1 { font-size: 20px; font-weight: 600; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    background: var(--accent-success-bg); color: var(--accent-success);
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+  /* demo scaffolding */
+  .demo-wrap { max-width: 1000px; margin: 0 auto; padding: 32px 24px 64px; }
+  .demo-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 28px; padding-bottom: 16px;
+    border-bottom: 1px dashed var(--border-color);
+  }
+  .demo-bar .tag {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-muted); font-weight: 600;
+  }
+  .app-frame {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+  .info-panel {
+    margin-top: 20px; padding: 14px 16px;
+    background: var(--accent-warning-bg);
+    border: 1px solid color-mix(in srgb, var(--accent-warning) 35%, transparent);
+    border-radius: var(--radius-md);
+    font-size: 13px; color: var(--text-secondary);
+  }
+  .info-panel b { color: var(--text-primary); }
+  .info-panel code {
+    font-family: var(--font-mono); font-size: 12px;
+    background: rgba(127,127,127,.18); padding: 1px 6px; border-radius: 4px;
+    color: var(--text-primary);
+  }
+  .info-panel ul { margin: 8px 0 0 18px; }
+  .info-panel li { margin: 3px 0; }
+  .device-info-strip {
+    display: flex; flex-wrap: wrap; gap: 28px;
+    margin-top: 22px; padding: 16px 0 0;
+    border-top: 1px solid var(--border-color);
+  }
+  .info-strip-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+  .info-strip-value { font-size: 13px; color: var(--text-primary); margin-top: 2px; }
+  .note { font-size: 12px; color: var(--text-muted); margin-top: 18px; line-height: 1.6; }
+  .note code { font-family: var(--font-mono); color: var(--text-secondary); }
+  .theme-toggle {
+    margin-left: auto; background: var(--bg-tertiary); color: var(--text-primary);
+    border: 1px solid var(--border-color); border-radius: var(--radius-md);
+    padding: 5px 12px; font-size: 12px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="demo-wrap">
+
+    <div class="demo-bar">
+      <span class="tag">Demo / mockup</span>
+      <span style="color:var(--text-secondary);font-size:13px">a device page with an <b style="color:var(--text-primary)">Open in WinBox</b> button driven by a <code style="font-family:var(--font-mono)">winbox://</code> link</span>
+      <button class="theme-toggle" id="theme-btn">Toggle light/dark</button>
+    </div>
+
+    <!-- ===== Generic device-page header showing the button in context ===== -->
+    <div class="app-frame">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <h1>core-router-mtl</h1>
+          <span class="badge"><span class="status-dot"></span> Online</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <!-- the button this handler enables -->
+          <a class="btn" href="winbox://admin@192.168.88.1" title="Open 192.168.88.1 in WinBox">
+            <!-- small external-link glyph -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:-1px">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            Open in WinBox
+          </a>
+        </div>
+      </div>
+
+      <!-- a slice of an info strip so the header has realistic context -->
+      <div class="device-info-strip">
+        <div><div class="info-strip-label">Host</div><div class="info-strip-value">192.168.88.1</div></div>
+        <div><div class="info-strip-label">Board</div><div class="info-strip-value">RB5009UG+S+</div></div>
+        <div><div class="info-strip-label">RouterOS</div><div class="info-strip-value">7.23.1</div></div>
+        <div><div class="info-strip-label">Username</div><div class="info-strip-value">admin</div></div>
+      </div>
+
+      <div class="info-panel">
+        Clicking <b>Open in WinBox</b> hands the link
+        <code>winbox://admin@192.168.88.1</code> to the OS.
+        <ul>
+          <li><b>Windows / macOS / Linux</b>: need the one-time helper from this repo (<code>windows/</code>, <code>macos/</code>, <code>linux/</code>) to register the <code>winbox://</code> scheme — otherwise the browser shows "no application".</li>
+          <li>Port is omitted &rarr; WinBox uses its default <code>8291</code>.</li>
+          <li><b>No password</b> is ever placed in the URL — only host + username; the tech types the password in WinBox.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== CLI findings ===== -->
+    <div class="app-frame" style="margin-top:24px">
+      <h2 style="font-size:16px;font-weight:600;margin-bottom:6px">WinBox CLI &amp; <code style="font-family:var(--font-mono);font-size:13px">winbox://</code> — research notes</h2>
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px">
+        What was confirmed before building the handlers. Verified on real hardware, not docs.
+      </p>
+
+      <div class="info-panel" style="background:var(--accent-warning-bg)">
+        <b>Key finding: <code>winbox://</code> is NOT a native scheme on any OS — not even Windows.</b>
+        It is a long-standing community request (MikroTik forum topic 154007); MikroTik has not implemented it.
+        A plain <code>&lt;a href="winbox://..."&gt;</code> does nothing until a per-machine handler is registered.
+        <ul>
+          <li>Empirically confirmed on macOS: <code>WinBox.app/Contents/Info.plist</code> has <b>no <code>CFBundleURLTypes</code></b> &rarr; scheme unregistered.</li>
+          <li>Filed as MikroTik feature request <b>SUP-218113</b> (asking for a native <code>winbox://</code> scheme).</li>
+        </ul>
+      </div>
+
+      <div class="info-panel" style="margin-top:14px;background:rgba(34,197,94,.10);border-color:color-mix(in srgb, var(--accent-success) 35%, transparent)">
+        <b>WinBox 4 CLI — verified on the real binary (WinBox 4.1.102, macOS).</b>
+        Authoritative; the public manual page (help.mikrotik.com/docs/management-tools/winbox) is stale WinBox-3 docs.
+        <pre style="font-family:var(--font-mono);font-size:12px;background:var(--terminal-bg,#0d1117);color:var(--terminal-text,#c9d1d9);padding:12px 14px;border-radius:8px;margin-top:10px;overflow:auto;line-height:1.5">$ /Applications/WinBox.app/Contents/MacOS/WinBox --help
+
+Usage: WinBox [options] connect-to username password workspace
+
+Options:
+  -h, --help      Displays help on commandline options.
+  --help-all      Displays help, including generic Qt options.
+  -v, --version   Displays version information.
+  --force-update  Update process won't compare versions and will
+                  update to latest
+
+Arguments:
+  connect-to      Connect to
+  username        Username
+  password        Password
+  workspace       Workspace</pre>
+        Positional order: <b>connect-to &rarr; username &rarr; password &rarr; workspace</b>. This handler passes only host + username (no password).
+      </div>
+
+      <div class="info-panel" style="margin-top:14px;background:transparent;border-color:var(--border-color);color:var(--text-secondary)">
+        <b style="color:var(--text-primary)">Handler mapping per OS</b> — link <code>winbox://admin@192.168.88.1</code> &rarr; launch WinBox:
+        <ul>
+          <li><b>Windows:</b> <code>HKEY_CLASSES_ROOT\winbox</code> &rarr; PowerShell <code>[uri]</code> parser &rarr; <code>winbox.exe &lt;host&gt; &lt;user&gt;</code> (deploy via GPO).</li>
+          <li><b>macOS:</b> AppleScript <code>.app</code> with <code>CFBundleURLTypes=winbox</code> + <code>on open location</code> &rarr; <code>open -a WinBox --args &lt;host&gt; &lt;user&gt;</code>.</li>
+          <li><b>Linux:</b> <code>.desktop</code> with <code>x-scheme-handler/winbox</code> + <code>xdg-mime</code> &rarr; <code>WinBox &lt;host&gt; &lt;user&gt;</code>.</li>
+        </ul>
+        Port omitted &rarr; WinBox default <code>8291</code>. Password never placed in the URL. Fallback on un-provisioned machines: copy host / <code>WinBox &lt;host&gt; &lt;user&gt;</code> to clipboard.
+      </div>
+    </div>
+
+    <p class="note">
+      This is a static mockup — open it by double-clicking the file. The device page above is
+      a generic example; any web app can emit a <code>winbox://&lt;user&gt;@&lt;host&gt;</code> link.
+      The per-OS handlers that make the link work live in this repo's
+      <code>windows/</code>, <code>macos/</code> and <code>linux/</code> folders — see the top-level
+      <code>README.md</code> to install one.
+    </p>
+
+  </div>
+
+  <script>
+    document.getElementById('theme-btn').addEventListener('click', function () {
+      var root = document.documentElement;
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    });
+  </script>
+</body>
+</html>
