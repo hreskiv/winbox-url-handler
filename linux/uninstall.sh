@@ -11,6 +11,11 @@ CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/winbox-helper"
 rm -f "$BIN_DIR/winbox-url-handler.sh"
 rm -f "$APP_DIR/winbox-url-handler.desktop"
 rm -f "$CFG_DIR/winbox-path"
+rm -f "$CFG_DIR/allow-password"
+# xdg-mime default left the association behind in mimeapps.list; drop ours only.
+for f in "${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list" "$APP_DIR/mimeapps.list"; do
+	[ -f "$f" ] && sed -i '/^x-scheme-handler\/winbox=winbox-url-handler\.desktop;\?$/d' "$f"
+done
 rmdir "$CFG_DIR" 2>/dev/null || true
 
 update-desktop-database "$APP_DIR" 2>/dev/null || true

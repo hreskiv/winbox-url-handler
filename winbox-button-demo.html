@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WinBox URL handler — "Open in WinBox" button demo</title>
+<title>WinBox URL handler: "Open in WinBox" button demo</title>
 <style>
-  /* self-contained theme — nothing external is loaded */
+  /* self-contained theme, nothing external is loaded */
   :root {
     --bg-primary: #0f1117;
     --bg-secondary: #1a1d27;
@@ -179,69 +179,44 @@
         Clicking <b>Open in WinBox</b> hands the link
         <code>winbox://admin@192.168.88.1</code> to the OS.
         <ul>
-          <li><b>Windows / macOS / Linux</b>: need the one-time helper from this repo (<code>windows/</code>, <code>macos/</code>, <code>linux/</code>) to register the <code>winbox://</code> scheme — otherwise the browser shows "no application".</li>
+          <li><b>Windows / macOS / Linux</b>: need the one-time helper from this repo (<code>windows/</code>, <code>macos/</code>, <code>linux/</code>) to register the <code>winbox://</code> scheme. Without it the link does nothing.</li>
           <li>Port is omitted &rarr; WinBox uses its default <code>8291</code>.</li>
-          <li><b>No password</b> is ever placed in the URL — only host + username; the tech types the password in WinBox.</li>
+          <li><b>No password</b> in the link by default, only the host and the username. You type the password in WinBox. A handler installed with the password option passes <code>winbox://user:password@host</code> on to WinBox.</li>
         </ul>
       </div>
     </div>
 
-    <!-- ===== CLI findings ===== -->
+    <!-- ===== How the link is handled ===== -->
     <div class="app-frame" style="margin-top:24px">
-      <h2 style="font-size:16px;font-weight:600;margin-bottom:6px">WinBox CLI &amp; <code style="font-family:var(--font-mono);font-size:13px">winbox://</code> — research notes</h2>
+      <h2 style="font-size:16px;font-weight:600;margin-bottom:6px">How the <code style="font-family:var(--font-mono);font-size:13px">winbox://</code> link is handled</h2>
       <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px">
-        What was confirmed before building the handlers. Verified on real hardware, not docs.
+        No OS registers <code>winbox://</code> by itself, WinBox included. Until MikroTik adds it,
+        a link does nothing on a machine without the helper from this repo.
       </p>
 
-      <div class="info-panel" style="background:var(--accent-warning-bg)">
-        <b>Key finding: <code>winbox://</code> is NOT a native scheme on any OS — not even Windows.</b>
-        It is a long-standing community request (MikroTik forum topic 154007); MikroTik has not implemented it.
-        A plain <code>&lt;a href="winbox://..."&gt;</code> does nothing until a per-machine handler is registered.
-        <ul>
-          <li>Empirically confirmed on macOS: <code>WinBox.app/Contents/Info.plist</code> has <b>no <code>CFBundleURLTypes</code></b> &rarr; scheme unregistered.</li>
-          <li>Filed as MikroTik feature request <b>SUP-218113</b> (asking for a native <code>winbox://</code> scheme).</li>
-        </ul>
-      </div>
-
       <div class="info-panel" style="margin-top:14px;background:rgba(34,197,94,.10);border-color:color-mix(in srgb, var(--accent-success) 35%, transparent)">
-        <b>WinBox 4 CLI — verified on the real binary (WinBox 4.1.102, macOS).</b>
-        Authoritative; the public manual page (help.mikrotik.com/docs/management-tools/winbox) is stale WinBox-3 docs.
-        <pre style="font-family:var(--font-mono);font-size:12px;background:var(--terminal-bg,#0d1117);color:var(--terminal-text,#c9d1d9);padding:12px 14px;border-radius:8px;margin-top:10px;overflow:auto;line-height:1.5">$ /Applications/WinBox.app/Contents/MacOS/WinBox --help
-
-Usage: WinBox [options] connect-to username password workspace
-
-Options:
-  -h, --help      Displays help on commandline options.
-  --help-all      Displays help, including generic Qt options.
-  -v, --version   Displays version information.
-  --force-update  Update process won't compare versions and will
-                  update to latest
-
-Arguments:
-  connect-to      Connect to
-  username        Username
-  password        Password
-  workspace       Workspace</pre>
-        Positional order: <b>connect-to &rarr; username &rarr; password &rarr; workspace</b>. This handler passes only host + username (no password).
+        <b>WinBox 4 command line</b>, as printed by <code>WinBox --help</code>:
+        <pre style="font-family:var(--font-mono);font-size:12px;background:var(--terminal-bg,#0d1117);color:var(--terminal-text,#c9d1d9);padding:12px 14px;border-radius:8px;margin-top:10px;overflow:auto;line-height:1.5">Usage: WinBox [options] connect-to username password workspace</pre>
+        The arguments are positional. The handler passes only the host and the username.
       </div>
 
       <div class="info-panel" style="margin-top:14px;background:transparent;border-color:var(--border-color);color:var(--text-secondary)">
-        <b style="color:var(--text-primary)">Handler mapping per OS</b> — link <code>winbox://admin@192.168.88.1</code> &rarr; launch WinBox:
+        <b style="color:var(--text-primary)">Per OS</b>, for the link <code>winbox://admin@192.168.88.1</code>:
         <ul>
-          <li><b>Windows:</b> <code>HKEY_CLASSES_ROOT\winbox</code> &rarr; PowerShell <code>[uri]</code> parser &rarr; <code>winbox.exe &lt;host&gt; &lt;user&gt;</code> (deploy via GPO).</li>
-          <li><b>macOS:</b> AppleScript <code>.app</code> with <code>CFBundleURLTypes=winbox</code> + <code>on open location</code> &rarr; <code>open -a WinBox --args &lt;host&gt; &lt;user&gt;</code>.</li>
-          <li><b>Linux:</b> <code>.desktop</code> with <code>x-scheme-handler/winbox</code> + <code>xdg-mime</code> &rarr; <code>WinBox &lt;host&gt; &lt;user&gt;</code>.</li>
+          <li><b>Windows:</b> a registry entry runs a PowerShell script, which starts <code>winbox.exe 192.168.88.1 admin</code>. Can be rolled out with GPO.</li>
+          <li><b>macOS:</b> a small AppleScript app owns the scheme and runs <code>open -n -a WinBox --args 192.168.88.1 admin</code>.</li>
+          <li><b>Linux:</b> a <code>.desktop</code> file for <code>x-scheme-handler/winbox</code> runs <code>WinBox 192.168.88.1 admin</code>.</li>
         </ul>
-        Port omitted &rarr; WinBox default <code>8291</code>. Password never placed in the URL. Fallback on un-provisioned machines: copy host / <code>WinBox &lt;host&gt; &lt;user&gt;</code> to clipboard.
+        No port means WinBox's default 8291. A password is never passed. A host or username starting with <code>-</code> is refused.
+        On a machine without the helper, an app can offer to copy the host or the <code>WinBox &lt;host&gt; &lt;user&gt;</code> command instead.
       </div>
     </div>
 
     <p class="note">
-      This is a static mockup — open it by double-clicking the file. The device page above is
-      a generic example; any web app can emit a <code>winbox://&lt;user&gt;@&lt;host&gt;</code> link.
-      The per-OS handlers that make the link work live in this repo's
-      <code>windows/</code>, <code>macos/</code> and <code>linux/</code> folders — see the top-level
-      <code>README.md</code> to install one.
+      This is a static mockup. Open it by double-clicking the file. The device page above is
+      a made-up example; any web app can emit a <code>winbox://&lt;user&gt;@&lt;host&gt;</code> link.
+      The helpers are in the <code>windows/</code>, <code>macos/</code> and <code>linux/</code> folders.
+      See the top-level <code>README.md</code> to install one.
     </p>
 
   </div>

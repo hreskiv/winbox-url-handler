@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=WinBox URL Handler
+Name=WinBox Link
 Comment=Opens winbox:// links in WinBox
 # install.sh rewrites Exec to the absolute path of winbox-url-handler.sh.
 # If installing by hand, set Exec to the full path, e.g.:

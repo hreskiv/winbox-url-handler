@@ -12,6 +12,7 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\winbox\shell]
 
 [HKEY_CLASSES_ROOT\winbox\shell\open]
+"FriendlyAppName"="WinBox Link"
 
 [HKEY_CLASSES_ROOT\winbox\shell\open\command]
-@="powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\ProgramData\\winbox-helper\\winbox-url.ps1\" \"%1\""
+@="conhost.exe --headless powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\ProgramData\\winbox-helper\\winbox-url.ps1\" \"%1\""
